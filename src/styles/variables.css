@@ -1,0 +1,31 @@
+:root {
+  /* Core Palette */
+  --bg-primary: #060606;
+  --bg-elevated: #0c0c0c;
+  --bg-surface: #111111;
+  --bg-surface-hover: #181818;
+
+  /* Hairlines & Borders */
+  --border-hairline: #1c1c1c;
+  --border-subtle: #2a2a2a;
+  --border-red-subtle: rgba(214, 31, 38, 0.38);
+
+  /* Typography Colors */
+  --text-primary: #f2f2f2;
+  --text-secondary: #9e9e9e;
+  --text-muted: #6d6d6d;
+
+  /* Crimson Accent System */
+  --accent-red: #d61f26;
+  --accent-red-bright: #e5252d;
+  --accent-red-deep: #5a0a0d;
+  --accent-red-dark: #250305;
+
+  /* Font Families */
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-script: 'La Belle Aurore', cursive;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Full-Screen Layout Padding */
+  --page-gutter: clamp(1.5rem, 3.5vw, 4rem);
+}

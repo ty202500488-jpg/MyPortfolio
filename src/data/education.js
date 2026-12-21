@@ -1,0 +1,53 @@
+/**
+ * Education records.
+ */
+export const education = [
+  {
+    id: 'wmsu-bscs',
+    level: 'College',
+    institution: 'Western Mindanao State University (WMSU)',
+    location: 'Zamboanga City',
+    degree: 'Bachelor of Science in Computer Science (BSCS)',
+    yearLevel: '2nd Year Undergraduate',
+    startYear: '2025',
+    expectedGraduationYear: 'Present',
+    relevantCoursework: [],
+    accomplishments: [],
+  },
+  {
+    id: 'uz-shs',
+    level: 'Senior High School',
+    institution: 'Universidad de Zamboanga',
+    location: 'Zamboanga City',
+    degree: 'Senior High School',
+    yearLevel: '',
+    startYear: '2023',
+    expectedGraduationYear: '2025',
+    relevantCoursework: [],
+    accomplishments: [],
+  },
+  {
+    id: 'znhsw-jhs',
+    level: 'Junior High School',
+    institution: 'Zamboanga National High School – West',
+    location: 'Zamboanga City',
+    degree: 'Junior High School',
+    yearLevel: '',
+    startYear: '2019',
+    expectedGraduationYear: '2023',
+    relevantCoursework: [],
+    accomplishments: [],
+  },
+  {
+    id: 'southcom-elem',
+    level: 'Elementary Education',
+    institution: 'Southcom Elementary School',
+    location: 'Zamboanga City',
+    degree: 'Elementary Education',
+    yearLevel: '',
+    startYear: '2013',
+    expectedGraduationYear: '2019',
+    relevantCoursework: [],
+    accomplishments: [],
+  },
+]
