@@ -39,6 +39,7 @@ export const personalInfo = {
   // 08. Contact & Social Links
   contact: {
     email: 'zakijumala9@gmail.com',
+    phone: '09938460728',
     githubUrl: 'https://github.com/its._zachii',
     linkedinUrl: 'https://www.linkedin.com/in/zaki-pe%C3%B1aredondo-b41a09344',
     facebookUrl: 'https://www.facebook.com/share/1CgcYEquAn/',

@@ -1,9 +1,12 @@
+import { useRef } from 'react'
+import { gsap, useGSAP } from '../../animations/gsapConfig.js'
 import heroPortrait from '../../assets/images/hero-portrait.png'
 import { personalInfo } from '../../data/personalInfo.js'
 import { projects } from '../../data/projects.js'
 import { skills } from '../../data/skills.js'
 
-function Home() {
+function Home({ ready = true }) {
+  const sectionRef = useRef(null)
   const { fullName, professionalTitle, shortIntroduction, contact } =
     personalInfo
 
@@ -31,8 +34,138 @@ function Home() {
     },
   ]
 
+  useGSAP(
+    () => {
+      if (!ready) {
+        return
+      }
+
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.out', duration: 0.75 },
+        })
+
+        tl.from('.hero-backdrop-word', {
+          opacity: 0,
+          scale: 0.94,
+          duration: 1.0,
+          ease: 'power2.out',
+        })
+          .from(
+            '.hero-greeting',
+            {
+              y: 20,
+              opacity: 0,
+              duration: 0.55,
+            },
+            '<0.15',
+          )
+          .from(
+            '.hero-name span',
+            {
+              y: 48,
+              opacity: 0,
+              stagger: 0.1,
+              duration: 0.75,
+              ease: 'power4.out',
+            },
+            '<0.08',
+          )
+          .from(
+            ['.hero-role', '.hero-bio', '.hero-meta-row'],
+            {
+              y: 24,
+              opacity: 0,
+              stagger: 0.1,
+              duration: 0.65,
+            },
+            '<0.2',
+          )
+          .from(
+            '.hero-portrait',
+            {
+              y: 44,
+              scale: 1.05,
+              opacity: 0,
+              duration: 0.95,
+              ease: 'power3.out',
+            },
+            0.15,
+          )
+          .from(
+            '.hero-tagline-card',
+            {
+              x: 28,
+              opacity: 0,
+              duration: 0.65,
+            },
+            0.35,
+          )
+          .from(
+            '.hero-stat-row',
+            {
+              x: 24,
+              opacity: 0,
+              stagger: 0.1,
+              duration: 0.6,
+            },
+            '<0.12',
+          )
+
+        // Count up hero stat values
+        gsap.utils.toArray('.hero-stat-value', sectionRef.current).forEach((el) => {
+          const text = el.textContent || ''
+          const match = text.match(/^(\d+)(.*)$/)
+          if (!match) return
+          const target = Number(match[1])
+          const suffix = match[2] || ''
+          const obj = { val: 0 }
+          gsap.to(obj, {
+            val: target,
+            duration: 1.2,
+            delay: 0.45,
+            ease: 'power2.out',
+            onUpdate: () => {
+              el.textContent = `${Math.round(obj.val)}${suffix}`
+            },
+          })
+        })
+
+        // Scroll-linked parallax for hero backdrop and portrait
+        gsap.to('.hero-backdrop-word', {
+          yPercent: 22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        })
+
+        gsap.to('.hero-portrait-wrap', {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        })
+      })
+    },
+    { scope: sectionRef, dependencies: [ready] },
+  )
+
   return (
-    <section id="home" className="hero-section" aria-labelledby="home-heading">
+    <section
+      ref={sectionRef}
+      id="home"
+      className="hero-section"
+      aria-labelledby="home-heading"
+    >
       <div className="hero-backdrop-word" aria-hidden="true">
         PORTFOLIO
       </div>
@@ -41,9 +174,22 @@ function Home() {
         <div className="hero-intro">
           <p className="hero-greeting">Hello, I&apos;m</p>
           <h1 id="home-heading" className="hero-name">
-            {nameParts.map((part, index) => (
-              <span key={`${part}-${index}`}>{part}</span>
-            ))}
+            {rawNameParts.length > 2 ? (
+              <>
+                <span>
+                  {rawNameParts[0]}
+                  <em className="hero-name-middle">
+                    {' '}
+                    {rawNameParts.slice(1, -1).join(' ')}
+                  </em>
+                </span>
+                <span>{rawNameParts[rawNameParts.length - 1]}</span>
+              </>
+            ) : (
+              nameParts.map((part, index) => (
+                <span key={`${part}-${index}`}>{part}</span>
+              ))
+            )}
           </h1>
 
           <p className="hero-role">

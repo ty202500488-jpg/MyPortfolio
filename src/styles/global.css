@@ -62,6 +62,7 @@ select {
   min-height: 100vh;
   margin: 0;
   background-color: var(--bg-primary);
+  overflow-x: clip;
 }
 
 .sparkle {
@@ -82,16 +83,26 @@ select {
   border: 0;
 }
 
-/* Hide scrollbars cleanly while keeping smooth scrolling active */
-html,
-body,
-.project-modal {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+/* Dark minimal scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
-.project-modal::-webkit-scrollbar {
-  display: none;
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
 }

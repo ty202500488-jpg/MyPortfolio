@@ -23,10 +23,11 @@ export const projects = [
     screenshots: [
       {
         src: projectEventsImg,
-        alt: 'Announcement and Events Management System UI preview',
+        alt: 'CRIMSON WMSU Announcement and Events Management System screenshot',
       },
     ],
     githubUrl: 'https://github.com/its._zachii',
+    liveUrl: 'https://announcementevents.vercel.app/',
     status: 'Academic Project',
   },
   {
@@ -46,7 +47,7 @@ export const projects = [
     screenshots: [
       {
         src: projectWorkoutImg,
-        alt: 'Workout Builder mobile application UI preview',
+        alt: 'REPUP AI Workout Builder mobile application screenshot',
       },
     ],
     githubUrl: 'https://github.com/its._zachii',
@@ -69,7 +70,7 @@ export const projects = [
     screenshots: [
       {
         src: projectPharmacyImg,
-        alt: 'Pharmacy Inventory Management System dashboard UI preview',
+        alt: 'Pharmaxia Pharmacy Inventory Management System screenshot',
       },
     ],
     githubUrl: 'https://github.com/its._zachii',

@@ -1,14 +1,9 @@
 import { NAVIGATION_ITEMS } from '../../data/navigation.js'
 
-function Navigation() {
+function Navigation({ onOpenContact }) {
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Primary navigation">
-        <a href="#home" className="nav-brand">
-          <span className="nav-brand-primary">Zaki Penaredondo</span>
-          <span className="nav-brand-secondary">Front-End Developer</span>
-        </a>
-
         <ul className="nav-links">
           {NAVIGATION_ITEMS.map((item) => (
             <li key={item.id}>
@@ -17,12 +12,16 @@ function Navigation() {
           ))}
         </ul>
 
-        <a href="#contact" className="nav-cta-btn">
+        <button
+          type="button"
+          className="nav-cta-btn"
+          onClick={onOpenContact}
+        >
           Get in Touch{' '}
           <span className="nav-cta-arrow" aria-hidden="true">
             &rarr;
           </span>
-        </a>
+        </button>
       </nav>
     </header>
   )

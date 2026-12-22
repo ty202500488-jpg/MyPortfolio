@@ -1,8 +1,11 @@
-import heroPortrait from '../../assets/images/hero-portrait.png'
+import { useRef } from 'react'
+import { gsap, useGSAP } from '../../animations/gsapConfig.js'
+import aboutPortrait from '../../assets/images/about-portrait.jpg'
 import { education } from '../../data/education.js'
 import { personalInfo } from '../../data/personalInfo.js'
 
 function About() {
+  const sectionRef = useRef(null)
   const { personalIntroduction } = personalInfo.about
   const {
     email,
@@ -17,8 +20,10 @@ function About() {
   const socials = [
     {
       name: 'Email',
-      href: email ? `mailto:${email}` : '',
-      external: false,
+      href: email
+        ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`
+        : '',
+      external: true,
       icon: (
         <svg
           width="16"
@@ -131,8 +136,86 @@ function About() {
     },
   ]
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.out', duration: 0.7 },
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 76%',
+            once: true,
+          },
+        })
+
+        tl.from('.about-portrait', {
+          scale: 1.06,
+          opacity: 0,
+          duration: 0.95,
+          ease: 'power2.out',
+        })
+          .from(
+            '.about-name-stack',
+            {
+              y: 36,
+              opacity: 0,
+              duration: 0.7,
+            },
+            0.12,
+          )
+          .from(
+            '.about-editorial-bio',
+            {
+              y: 22,
+              opacity: 0,
+              duration: 0.65,
+            },
+            '<0.15',
+          )
+          .from(
+            '.about-edu-row',
+            {
+              x: -20,
+              opacity: 0,
+              stagger: 0.09,
+              duration: 0.55,
+            },
+            '<0.15',
+          )
+          .from(
+            '.about-social-btn',
+            {
+              y: 16,
+              opacity: 0,
+              stagger: 0.05,
+              duration: 0.45,
+            },
+            '<0.2',
+          )
+
+        gsap.fromTo(
+          '.about-portrait',
+          { yPercent: -4 },
+          {
+            yPercent: 4,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          },
+        )
+      })
+    },
+    { scope: sectionRef },
+  )
+
   return (
     <section
+      ref={sectionRef}
       id="about"
       className="about-editorial-section"
       aria-labelledby="about-heading"
@@ -140,7 +223,7 @@ function About() {
       <div className="about-editorial-card">
         <div className="about-visual-col">
           <img
-            src={heroPortrait}
+            src={aboutPortrait}
             alt="Zaki Peñaredondo portrait"
             className="about-portrait"
           />
