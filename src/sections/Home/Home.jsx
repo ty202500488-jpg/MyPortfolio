@@ -51,6 +51,7 @@ function Home({ ready = true }) {
           scale: 0.94,
           duration: 1.0,
           ease: 'power2.out',
+          clearProps: 'transform',
         })
           .from(
             '.hero-greeting',
@@ -69,6 +70,7 @@ function Home({ ready = true }) {
               stagger: 0.1,
               duration: 0.75,
               ease: 'power4.out',
+              clearProps: 'transform',
             },
             '<0.08',
           )
@@ -132,27 +134,29 @@ function Home({ ready = true }) {
           })
         })
 
-        // Scroll-linked parallax for hero backdrop and portrait
-        gsap.to('.hero-backdrop-word', {
-          yPercent: 22,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1,
-          },
-        })
+        // Scroll-linked parallax for hero backdrop and portrait (desktop only so mobile layout never gets stale inline transforms)
+        mm.add('(min-width: 981px) and (prefers-reduced-motion: no-preference)', () => {
+          gsap.to('.hero-backdrop-word', {
+            yPercent: 22,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
 
-        gsap.to('.hero-portrait-wrap', {
-          yPercent: 10,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1,
-          },
+          gsap.to('.hero-portrait-wrap', {
+            yPercent: 10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
         })
       })
     },

@@ -1610,8 +1610,8 @@ a.footer-contact-link:hover {
     position: relative;
     left: auto;
     bottom: auto;
-    translate: none;
-    transform: none;
+    translate: none !important;
+    transform: none !important;
     height: 480px;
     margin: 0 auto;
   }
@@ -1685,9 +1685,9 @@ a.footer-contact-link:hover {
   }
 
   .hero-backdrop-word {
-    font-size: clamp(4.1rem, 20.5vw, 7.5rem);
-    top: 0.65rem;
-    transform: translateX(-50%) scaleY(2.1);
+    font-size: 25.8vw;
+    top: 0.45rem;
+    transform: translateX(-50%) scaleY(2.1) !important;
   }
 
   .hero-grid {
@@ -1719,7 +1719,7 @@ a.footer-contact-link:hover {
   }
 
   .hero-name > span {
-    transform: none;
+    transform: none !important;
   }
 
   .hero-name-middle {
@@ -1805,9 +1805,19 @@ a.footer-contact-link:hover {
   }
 
   .footer-wordmark {
-    font-size: clamp(3.2rem, 16.5vw, 6.5rem);
-    transform: scaleX(1.18);
-    padding: 0.75rem 0 1.1rem;
+    font-size: 21.5vw;
+    transform: scale(1.26, 1.55);
+    padding: 0.9rem 0 1.25rem;
+    background: radial-gradient(
+      ellipse 72% 96% at 50% 50%,
+      rgba(214, 31, 38, 0.88) 0%,
+      rgba(168, 18, 24, 0.72) 56%,
+      rgba(110, 10, 14, 0.45) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   }
 }
 
