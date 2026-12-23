@@ -1817,10 +1817,32 @@ a.footer-contact-link:hover {
     padding-bottom: 1.5rem;
   }
 
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 58% 36% at 0% 34%,
+        rgba(6, 6, 6, 0.94) 0%,
+        rgba(6, 6, 6, 0.62) 48%,
+        transparent 80%
+      ),
+      radial-gradient(
+        ellipse 58% 36% at 100% 34%,
+        rgba(6, 6, 6, 0.94) 0%,
+        rgba(6, 6, 6, 0.62) 48%,
+        transparent 80%
+      ),
+      linear-gradient(180deg, transparent 22%, rgba(6, 6, 6, 0.72) 42%, transparent 56%);
+  }
+
   .hero-backdrop-word {
     font-size: 25.8vw;
     top: 0.45rem;
-    transform: translateX(-50%) scaleY(2.1) !important;
+    transform: translateX(-50%) scaleY(2.95) !important;
   }
 
   .hero-grid {
@@ -1832,6 +1854,8 @@ a.footer-contact-link:hover {
     position: relative;
     z-index: 4;
     margin-top: -4.25rem;
+    container-type: inline-size;
+    width: 100%;
   }
 
   .hero-greeting {
@@ -1839,14 +1863,15 @@ a.footer-contact-link:hover {
   }
 
   .hero-name {
-    font-size: clamp(1.25rem, 5vw, 1.78rem);
+    font-size: 6.02cqi;
     line-height: 1.2;
     letter-spacing: 0.07em;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: baseline;
     gap: 0.28em;
-    transform: scale(1.88, 1.55);
+    width: fit-content;
+    transform: scale(2.02, 1.9);
     transform-origin: left center;
     margin-bottom: 0.65rem;
   }
@@ -1860,9 +1885,14 @@ a.footer-contact-link:hover {
   }
 
   .hero-role {
-    font-size: clamp(0.68rem, 2.8vw, 0.84rem);
-    white-space: normal;
+    font-size: 3.68cqi;
+    letter-spacing: 0.068em;
+    width: 100%;
+    text-align: justify;
+    text-align-last: justify;
+    white-space: nowrap;
     transform: scale(1, 1.15);
+    transform-origin: left center;
     margin-top: 0.85rem;
   }
 
@@ -1873,8 +1903,11 @@ a.footer-contact-link:hover {
   }
 
   .hero-location-badge {
-    font-size: 0.66rem;
+    font-size: 3.68cqi;
+    letter-spacing: 0.335em;
+    white-space: nowrap;
     transform: scaleY(1.1);
+    transform-origin: left center;
   }
 
   .hero-tagline-card {
@@ -1882,12 +1915,22 @@ a.footer-contact-link:hover {
   }
 
   .hero-portrait-wrap {
+    position: relative;
     order: -1;
     align-self: center;
     height: clamp(280px, 44vh, 360px);
     width: 100%;
     max-width: 100%;
     overflow: hidden;
+  }
+
+  .hero-portrait-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 62%, rgba(6, 6, 6, 0.95) 100%);
   }
 
   .hero-portrait {
@@ -3698,17 +3741,15 @@ a.footer-contact-link:hover {
   animation-delay: 0.4s;
 }
 
-.loader-sound-btn.is-muted .loader-sound-bars span,
-.site-sound-pill.is-muted .loader-sound-bars span {
-  height: 2px;
-  background-color: rgba(242, 242, 242, 0.38);
-  animation: none;
+.loader-sound-btn.is-muted .loader-sound-bars,
+.site-sound-pill.is-muted .loader-sound-bars {
+  display: none;
 }
 
 .site-sound-pill {
   position: fixed;
-  right: clamp(1rem, 2.5vw, 2rem);
-  bottom: clamp(1rem, 2.5vw, 2rem);
+  top: 5rem;
+  left: clamp(1rem, 2.5vw, 2rem);
   z-index: 900;
   display: inline-flex;
   align-items: center;
@@ -3741,7 +3782,8 @@ a.footer-contact-link:hover {
 @media (max-width: 768px) {
   .site-sound-pill {
     top: 3.75rem;
-    right: 0.9rem;
+    left: 0.9rem;
+    right: auto;
     bottom: auto;
     padding: 0.4rem 0.72rem;
     font-size: 0.56rem;
@@ -3929,10 +3971,21 @@ a.footer-contact-link:hover {
 }
 
 @media (max-width: 640px) {
+  .page-loader {
+    padding: clamp(1.25rem, 3.5vw, 2rem) 1rem;
+  }
+
+  .loader-beyond-display,
+  .loader-beyond-shine {
+    font-size: clamp(2.6rem, 13.6vw, 4.8rem);
+    letter-spacing: 0.01em;
+  }
+
   .loader-eyebrow-text {
+    font-size: clamp(0.95rem, 3.6vw, 1.35rem);
     white-space: normal;
     text-align: center;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.24em;
   }
 
   .loader-eyebrow-line {
@@ -5081,25 +5134,31 @@ a.footer-contact-link:hover {
   }
 
   .about-edu-timeline {
-    gap: 0.55rem;
+    gap: 0.4rem;
+  }
+
+  .about-edu-row {
+    grid-template-columns: 76px 1fr;
+    gap: 0.5rem;
   }
 
   .about-edu-years {
-    font-size: 0.62rem;
+    font-size: 0.54rem;
   }
 
   .about-edu-info {
-    font-size: 0.66rem;
-    line-height: 1.4;
+    font-size: 0.58rem;
+    line-height: 1.32;
   }
 
   .about-edu-info strong {
-    font-size: 0.72rem;
+    font-size: 0.62rem;
   }
 
   .about-social-row {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
     width: 100%;
     gap: 0.45rem;
   }
@@ -5128,8 +5187,14 @@ a.footer-contact-link:hover {
     font-size: 0.6rem;
   }
 
+  .stack-header-left {
+    container-type: inline-size;
+    width: 100%;
+  }
+
   .stack-heading {
-    font-size: clamp(1.2rem, 5.2vw, 1.65rem);
+    font-size: 6.94cqi;
+    white-space: nowrap;
   }
 
   .stack-header-right {
@@ -5151,65 +5216,84 @@ a.footer-contact-link:hover {
   }
 
   .stack-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: calc((100% - 0.9rem) / 2.35);
+    gap: 0.45rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+
+  .stack-grid::-webkit-scrollbar {
+    display: none;
   }
 
   .stack-card {
     min-width: 0;
-    padding: 0.75rem 0.8rem;
+    padding: 0.65rem 0.65rem;
+    scroll-snap-align: start;
   }
 
   .stack-card-top {
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.4rem;
   }
 
   .stack-card-badge {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 
   .stack-card-icon {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
   .stack-card-inspect {
-    font-size: 0.52rem;
+    font-size: 0.44rem;
   }
 
   .stack-card-header {
-    gap: 0.15rem;
-    margin-bottom: 0.35rem;
+    gap: 0.12rem;
+    margin-bottom: 0.25rem;
   }
 
   .stack-card-cat {
-    font-size: 0.48rem;
-    letter-spacing: 0.08em;
+    font-size: 0.4rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .stack-card-name {
-    font-size: 0.82rem;
+    font-size: 0.68rem;
   }
 
   .stack-card-summary {
-    font-size: 0.62rem;
-    line-height: 1.4;
-    margin-bottom: 0.65rem;
-    text-align: justify;
+    font-size: 0.5rem;
+    line-height: 1.3;
+    margin-bottom: 0.45rem;
+    text-align: left;
   }
 
   .stack-card-footer {
-    padding-top: 0.5rem;
-    font-size: 0.54rem;
-    gap: 0.35rem;
+    padding-top: 0.35rem;
+    font-size: 0.44rem;
+    gap: 0.2rem;
   }
 
   /* Projects */
   #projects {
     min-height: auto;
     padding-top: 3rem;
-    padding-bottom: 3rem;
+    padding-bottom: 4.5rem;
   }
 
   .projects-header {
@@ -5217,21 +5301,37 @@ a.footer-contact-link:hover {
   }
 
   .projects-eyebrow {
-    font-size: 0.64rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.24em;
   }
 
   .projects-heading {
-    font-size: clamp(1.7rem, 7.2vw, 2.35rem);
+    font-size: clamp(2.35rem, 11vw, 3.35rem);
   }
 
   .projects-grid {
+    display: flex;
+    flex-wrap: nowrap;
     gap: 0.85rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+
+  .projects-grid::-webkit-scrollbar {
+    display: none;
   }
 
   .project-card {
-    width: 100%;
+    flex: 0 0 84%;
+    width: auto;
     max-width: 320px;
-    margin-inline: auto;
+    margin-inline: 0;
+    scroll-snap-align: start;
   }
 
   .project-thumb {
@@ -5291,9 +5391,23 @@ a.footer-contact-link:hover {
   }
 
   .project-modal-header,
-  .project-modal-body,
-  .project-modal-footer {
+  .project-modal-body {
     padding: 1.1rem 1.15rem;
+  }
+
+  .project-modal-footer {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .project-modal-footer .btn-editorial {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    gap: 0.3rem;
   }
 
   .stack-modal-bar,
@@ -5309,13 +5423,13 @@ a.footer-contact-link:hover {
   /* Contact Poster (Exact Scaled Desktop Copy on Mobile) */
   #contact,
   .contact-poster-section {
-    min-height: clamp(340px, 68vw, 460px);
-    padding: 1.5rem var(--page-gutter) 1.75rem;
+    min-height: clamp(420px, 88vw, 560px);
+    padding: 3.5rem var(--page-gutter) 3.75rem;
   }
 
   .contact-poster-inner {
     justify-content: space-between;
-    gap: 1rem;
+    gap: 2.25rem;
   }
 
   .contact-poster-center {
@@ -5379,5 +5493,32 @@ a.footer-contact-link:hover {
   .contact-msg-form {
     padding-left: 1.15rem;
     padding-right: 1.15rem;
+  }
+
+  .footer-main {
+    padding: 2rem var(--page-gutter) 1rem;
+    gap: 1.25rem;
+  }
+
+  .footer-cta-col {
+    gap: 0.9rem;
+  }
+
+  .footer-col-title {
+    margin-bottom: 0.45rem;
+  }
+
+  .footer-nav-list,
+  .footer-contact-list {
+    gap: 0.4rem;
+  }
+
+  .footer-socials {
+    margin-top: 0.25rem;
+  }
+
+  .footer-bar {
+    padding: 0.85rem var(--page-gutter);
+    gap: 0.45rem;
   }
 }

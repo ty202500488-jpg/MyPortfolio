@@ -1,15 +1,10 @@
 /**
- * Site-wide persistent music controller with beat-drop synchronization.
- *
- * For `timeless.mp3`:
- * - Starts at 0:20.8 with a warm volume fade-in + low-pass filter sweep.
- * - Hits 0:24.0 (beat drop) as the Hero section reveals.
- * - Smoothly eases playbackRate to 0.92x (preserving pitch) after the intro
- *   for a laid-back, slowed-down portfolio groove.
+ * Site-wide persistent music controller with beat-drop synchronization
+ * and mobile (iOS Safari / Android Chrome) compatibility.
  */
 
 const CUSTOM_TRACK_URL = '/audio/timeless.mp3'
-const LOADER_START_SEC = 20.8
+const LOADER_START_SEC = 18.8
 const BEAT_DROP_SEC = 24.0
 const TARGET_VOLUME = 0.6
 const POST_INTRO_RATE = 0.92
@@ -25,38 +20,33 @@ const BASS_ROOTS = [43.65, 34.65, 58.27, 48.99]
 
 let muted = false
 let started = false
-let starting = false
 let loaderFinished = false
-let customTrackChecked = false
-let customTrackAvailable = false
+let loaderStartPerfMs = null
+let useSynthFallback = false
 let audioEl = null
 let audioCtx = null
 let masterGain = null
+let elGainNode = null
 let introFilter = null
 let schedulerTimer = null
 let volumeFadeRaf = null
 let rateEaseRaf = null
 let unlockBound = false
+let visibilityBound = false
 const listeners = new Set()
 
 function notify() {
   listeners.forEach((fn) => fn(muted))
 }
 
-async function checkCustomTrack() {
-  if (customTrackChecked) return customTrackAvailable
-  customTrackChecked = true
-  try {
-    const res = await fetch(CUSTOM_TRACK_URL, { method: 'HEAD' })
-    const type = res.headers.get('content-type') || ''
-    customTrackAvailable = res.ok && type.startsWith('audio/')
-  } catch {
-    customTrackAvailable = false
-  }
-  return customTrackAvailable
+function getSyncedTargetSec() {
+  if (loaderFinished) return BEAT_DROP_SEC
+  if (loaderStartPerfMs == null) return LOADER_START_SEC
+  const elapsedSec = Math.max(0, (performance.now() - loaderStartPerfMs) / 1000)
+  return Math.min(BEAT_DROP_SEC, LOADER_START_SEC + elapsedSec)
 }
 
-function setInitialSeek(el, targetSec) {
+function seekElement(el, targetSec) {
   const applySeek = () => {
     try {
       if (Math.abs(el.currentTime - targetSec) > 0.25) {
@@ -72,9 +62,26 @@ function setInitialSeek(el, targetSec) {
   } else {
     el.addEventListener('loadedmetadata', applySeek, { once: true })
   }
+  // Mobile Safari sometimes resets currentTime until canplay/playing fires
+  el.addEventListener('canplay', applySeek, { once: true })
 }
 
-function rampAudioElVolume(target, durationMs = 1100) {
+function rampElementGain(target, durationMs = 1100) {
+  if (audioCtx && elGainNode) {
+    const now = audioCtx.currentTime
+    const safeTarget = muted ? 0.0001 : Math.max(0.0001, target)
+    elGainNode.gain.cancelScheduledValues(now)
+    elGainNode.gain.setValueAtTime(
+      Math.max(elGainNode.gain.value, 0.0001),
+      now,
+    )
+    elGainNode.gain.exponentialRampToValueAtTime(
+      safeTarget,
+      now + durationMs / 1000,
+    )
+    return
+  }
+
   if (!audioEl) return
   if (volumeFadeRaf) {
     window.cancelAnimationFrame(volumeFadeRaf)
@@ -138,18 +145,42 @@ function attachWarmIntroFilter(el) {
     const source = audioCtx.createMediaElementSource(el)
     introFilter = audioCtx.createBiquadFilter()
     introFilter.type = 'lowpass'
+    introFilter.frequency.setValueAtTime(18000, audioCtx.currentTime)
+    introFilter.Q.setValueAtTime(0.8, audioCtx.currentTime)
 
-    const now = audioCtx.currentTime
-    introFilter.frequency.setValueAtTime(650, now)
-    introFilter.frequency.exponentialRampToValueAtTime(18000, now + 2.2)
-    introFilter.Q.setValueAtTime(0.8, now)
+    // GainNode ensures smooth fade-in & mute even on iOS where el.volume is read-only
+    elGainNode = audioCtx.createGain()
+    elGainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime)
 
     source.connect(introFilter)
-    introFilter.connect(audioCtx.destination)
+    introFilter.connect(elGainNode)
+    elGainNode.connect(audioCtx.destination)
+
+    // Keep native element volume at 1 when GainNode controls level
+    el.volume = 1
   } catch {
     audioCtx = null
     introFilter = null
+    elGainNode = null
   }
+}
+
+function scheduleWarmFilterSweep() {
+  if (!audioCtx || !introFilter) return
+  const now = audioCtx.currentTime
+  introFilter.frequency.cancelScheduledValues(now)
+
+  if (loaderFinished) {
+    introFilter.frequency.setValueAtTime(18000, now)
+    return
+  }
+
+  const remainingIntro = Math.max(0.4, BEAT_DROP_SEC - getSyncedTargetSec())
+  introFilter.frequency.setValueAtTime(650, now)
+  introFilter.frequency.exponentialRampToValueAtTime(
+    18000,
+    now + remainingIntro,
+  )
 }
 
 function triggerPadChord(ctx, dest, freqs, startTime, duration) {
@@ -305,9 +336,10 @@ function startSynthLoop(skipIntro = false) {
 function unbindAutoplayUnlock() {
   if (!unlockBound) return
   unlockBound = false
-  window.removeEventListener('pointerdown', handleUnlockGesture)
-  window.removeEventListener('keydown', handleUnlockGesture)
-  window.removeEventListener('touchstart', handleUnlockGesture)
+  window.removeEventListener('pointerdown', handleUnlockGesture, true)
+  window.removeEventListener('click', handleUnlockGesture, true)
+  window.removeEventListener('touchend', handleUnlockGesture, true)
+  window.removeEventListener('keydown', handleUnlockGesture, true)
 }
 
 function handleUnlockGesture() {
@@ -320,85 +352,97 @@ function handleUnlockGesture() {
 function bindAutoplayUnlock() {
   if (unlockBound) return
   unlockBound = true
-  window.addEventListener('pointerdown', handleUnlockGesture, { once: true })
-  window.addEventListener('keydown', handleUnlockGesture, { once: true })
-  window.addEventListener('touchstart', handleUnlockGesture, { once: true })
+  window.addEventListener('pointerdown', handleUnlockGesture, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('click', handleUnlockGesture, {
+    capture: true,
+    passive: true,
+  })
+  // iOS Safari requires touchend/click (not touchstart) to unlock Web Audio
+  window.addEventListener('touchend', handleUnlockGesture, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('keydown', handleUnlockGesture, {
+    capture: true,
+  })
 }
 
-export async function startSiteMusic() {
-  if (starting) return started
-
-  // Resume existing AudioContext if it was suspended on reload
-  if (audioCtx && audioCtx.state === 'suspended' && !muted) {
-    try {
-      await audioCtx.resume()
-    } catch {
-      // Will retry on gesture
+function handleVisibilityChange() {
+  if (!started) return
+  if (document.visibilityState === 'hidden') {
+    if (audioEl && !audioEl.paused) {
+      audioEl.pause()
+    }
+    if (audioCtx && audioCtx.state === 'running') {
+      audioCtx.suspend().catch(() => {})
+    }
+  } else if (document.visibilityState === 'visible' && !muted) {
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {})
+    }
+    if (audioEl && audioEl.paused) {
+      audioEl.play().catch(() => bindAutoplayUnlock())
     }
   }
+}
 
-  // If audioEl already exists (e.g. autoplay was blocked on reload), reuse it cleanly
-  if (audioEl) {
-    if (!started && !muted) {
-      const targetSec = loaderFinished ? BEAT_DROP_SEC : LOADER_START_SEC
-      setInitialSeek(audioEl, targetSec)
-      audioEl.playbackRate = loaderFinished ? POST_INTRO_RATE : 1.0
-      try {
-        await audioEl.play()
-        started = true
-        unbindAutoplayUnlock()
-        rampAudioElVolume(TARGET_VOLUME, loaderFinished ? 650 : 1200)
-        return true
-      } catch {
-        bindAutoplayUnlock()
-        return false
-      }
-    }
-    return started
+function bindVisibilityHandler() {
+  if (visibilityBound) return
+  visibilityBound = true
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+}
+
+function ensureAudioElement() {
+  if (audioEl || useSynthFallback) return audioEl
+
+  const el = new Audio(CUSTOM_TRACK_URL)
+  el.preload = 'auto'
+  el.loop = true
+  el.playsInline = true
+  el.setAttribute('playsinline', '')
+  el.muted = muted
+  el.volume = 0
+  el.playbackRate = loaderFinished ? POST_INTRO_RATE : 1.0
+  if ('preservesPitch' in el) {
+    el.preservesPitch = true
   }
 
-  if (started) return true
-
-  starting = true
-  try {
-    const customAvailable = await checkCustomTrack()
-    if (customAvailable && !audioEl) {
-      audioEl = new Audio(CUSTOM_TRACK_URL)
-      audioEl.preload = 'auto'
-      audioEl.loop = true
-      audioEl.muted = muted
-      audioEl.volume = 0
-      audioEl.playbackRate = loaderFinished ? POST_INTRO_RATE : 1.0
-      if ('preservesPitch' in audioEl) {
-        audioEl.preservesPitch = true
+  el.addEventListener(
+    'error',
+    () => {
+      useSynthFallback = true
+      audioEl = null
+      if (audioCtx) {
+        audioCtx.close().catch(() => {})
+        audioCtx = null
       }
-
-      const targetSec = loaderFinished ? BEAT_DROP_SEC : LOADER_START_SEC
-      setInitialSeek(audioEl, targetSec)
-      attachWarmIntroFilter(audioEl)
-
-      if (audioCtx && audioCtx.state === 'suspended' && !muted) {
-        try {
-          await audioCtx.resume()
-        } catch {
-          // Will resume on gesture
-        }
+      introFilter = null
+      elGainNode = null
+      started = false
+      if (!muted) {
+        startSiteMusic()
       }
+    },
+    { once: true },
+  )
 
-      try {
-        await audioEl.play()
-        started = true
-        unbindAutoplayUnlock()
-        if (!muted) {
-          rampAudioElVolume(TARGET_VOLUME, loaderFinished ? 650 : 1200)
-        }
-        return true
-      } catch {
-        bindAutoplayUnlock()
-        return false
-      }
-    }
+  audioEl = el
+  attachWarmIntroFilter(el)
+  bindVisibilityHandler()
+  return el
+}
 
+export function markLoaderStart() {
+  if (loaderStartPerfMs == null) {
+    loaderStartPerfMs = performance.now()
+  }
+}
+
+export function startSiteMusic() {
+  if (useSynthFallback) {
     const running = startSynthLoop(loaderFinished)
     if (running) {
       started = true
@@ -406,10 +450,51 @@ export async function startSiteMusic() {
     } else {
       bindAutoplayUnlock()
     }
-    return running
-  } finally {
-    starting = false
+    return Promise.resolve(running)
   }
+
+  const el = ensureAudioElement()
+  if (!el) return Promise.resolve(false)
+
+  // Resume AudioContext synchronously inside user-gesture stack
+  if (audioCtx && audioCtx.state === 'suspended' && !muted) {
+    audioCtx.resume().catch(() => {})
+  }
+
+  if (started) {
+    if (!muted && el.paused) {
+      el.play().catch(() => bindAutoplayUnlock())
+    }
+    return Promise.resolve(true)
+  }
+
+  if (muted) return Promise.resolve(false)
+
+  const targetSec = getSyncedTargetSec()
+  seekElement(el, targetSec)
+  el.playbackRate = loaderFinished ? POST_INTRO_RATE : 1.0
+
+  const playPromise = el.play()
+  if (playPromise && typeof playPromise.then === 'function') {
+    return playPromise
+      .then(() => {
+        started = true
+        unbindAutoplayUnlock()
+        scheduleWarmFilterSweep()
+        rampElementGain(TARGET_VOLUME, loaderFinished ? 650 : 1200)
+        return true
+      })
+      .catch(() => {
+        bindAutoplayUnlock()
+        return false
+      })
+  }
+
+  started = true
+  unbindAutoplayUnlock()
+  scheduleWarmFilterSweep()
+  rampElementGain(TARGET_VOLUME, loaderFinished ? 650 : 1200)
+  return Promise.resolve(true)
 }
 
 export function markLoaderComplete() {
@@ -423,7 +508,7 @@ export function jumpToBeatDrop() {
   loaderFinished = true
   if (audioEl) {
     if (audioEl.currentTime < BEAT_DROP_SEC) {
-      setInitialSeek(audioEl, BEAT_DROP_SEC)
+      seekElement(audioEl, BEAT_DROP_SEC)
     }
     if (started) {
       easePlaybackRate(POST_INTRO_RATE, 1200)
@@ -441,24 +526,24 @@ export function setSiteMusicMuted(nextMuted) {
   if (audioEl) {
     audioEl.muted = muted
     if (muted) {
-      audioEl.volume = 0
-    } else {
-      if (audioEl.paused) {
-        const targetSec = loaderFinished ? BEAT_DROP_SEC : LOADER_START_SEC
-        if (!started) {
-          setInitialSeek(audioEl, targetSec)
-        }
-        audioEl
-          .play()
-          .then(() => {
-            started = true
-            unbindAutoplayUnlock()
-            rampAudioElVolume(TARGET_VOLUME, 350)
-          })
-          .catch(() => {})
-      } else {
-        rampAudioElVolume(TARGET_VOLUME, 350)
+      rampElementGain(0, 120)
+    } else if (!started || audioEl.paused) {
+      const targetSec = getSyncedTargetSec()
+      if (!started) {
+        seekElement(elOrFallback(audioEl), targetSec)
       }
+      audioEl.playbackRate = loaderFinished ? POST_INTRO_RATE : 1.0
+      audioEl
+        .play()
+        .then(() => {
+          started = true
+          unbindAutoplayUnlock()
+          scheduleWarmFilterSweep()
+          rampElementGain(TARGET_VOLUME, 350)
+        })
+        .catch(() => bindAutoplayUnlock())
+    } else {
+      rampElementGain(TARGET_VOLUME, 350)
     }
   }
 
@@ -482,6 +567,10 @@ export function setSiteMusicMuted(nextMuted) {
   notify()
 }
 
+function elOrFallback(el) {
+  return el
+}
+
 export function toggleSiteMusicMute() {
   setSiteMusicMuted(!muted)
   return muted
@@ -500,6 +589,10 @@ export function subscribeSiteMusic(listener) {
 
 export function stopSiteMusic() {
   unbindAutoplayUnlock()
+  if (visibilityBound) {
+    visibilityBound = false
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }
   if (volumeFadeRaf) {
     window.cancelAnimationFrame(volumeFadeRaf)
     volumeFadeRaf = null
@@ -522,6 +615,7 @@ export function stopSiteMusic() {
     audioCtx = null
   }
   introFilter = null
+  elGainNode = null
   masterGain = null
   started = false
 }

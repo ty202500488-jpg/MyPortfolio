@@ -5,9 +5,9 @@ export const education = [
   {
     id: 'wmsu-bscs',
     level: 'College',
-    institution: 'Western Mindanao State University (WMSU)',
+    institution: 'Western Mindanao State University',
     location: 'Zamboanga City',
-    degree: 'Bachelor of Science in Computer Science (BSCS)',
+    degree: 'Bachelor of Science in Computer Science',
     yearLevel: '2nd Year Undergraduate',
     startYear: '2025',
     expectedGraduationYear: 'Present',

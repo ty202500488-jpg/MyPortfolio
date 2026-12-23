@@ -4,6 +4,7 @@ import {
   getSiteMusicMuted,
   jumpToBeatDrop,
   markLoaderComplete,
+  markLoaderStart,
   startSiteMusic,
   subscribeSiteMusic,
   toggleSiteMusicMute,
@@ -56,6 +57,7 @@ function PageLoader({ onRevealStart, onComplete }) {
       '(prefers-reduced-motion: reduce)',
     ).matches
     if (!prefersReducedMotion) {
+      markLoaderStart()
       startSiteMusic()
     }
     return unsubscribe
@@ -96,10 +98,17 @@ function PageLoader({ onRevealStart, onComplete }) {
           scale: 0.94,
           y: 8,
         })
-        gsap.set([...expectationsChars, ...limitationsChars], {
+        gsap.set(expectationsChars, {
           opacity: 0,
           filter: 'blur(10px)',
-          y: 5,
+          y: 6,
+        })
+        gsap.set(limitationsChars, {
+          opacity: 0,
+          filter: 'blur(14px)',
+          y: 16,
+          scale: 1.1,
+          color: '#ff2e38',
         })
         gsap.set('.loader-eyebrow-line', { scaleX: 0 })
         gsap.set('.loader-ambient-glow', { opacity: 0, scale: 0.85 })
@@ -123,13 +132,13 @@ function PageLoader({ onRevealStart, onComplete }) {
           ease: 'power2.out',
         })
 
-        // Phase 1: Ambient crimson glow, particles, and left-to-right blur-to-sharp BEYOND reveal
+        // Phase 1 (0:18.8 -> 0:20.0): BEYOND reveals with warm ambient glow & particles
         tl.to(
           '.loader-ambient-glow',
           {
             opacity: 1,
             scale: 1,
-            duration: 1.0,
+            duration: 1.2,
             ease: 'power2.out',
           },
           0.1,
@@ -141,8 +150,8 @@ function PageLoader({ onRevealStart, onComplete }) {
               filter: 'blur(0px)',
               scale: 1,
               y: 0,
-              duration: 0.72,
-              stagger: 0.065,
+              duration: 0.85,
+              stagger: 0.075,
               ease: 'power3.out',
             },
             0.15,
@@ -153,46 +162,47 @@ function PageLoader({ onRevealStart, onComplete }) {
               opacity: (i) => (i % 3 === 0 ? 0.75 : 0.45),
               y: (i) => PARTICLES[i]?.driftY ?? -22,
               x: (i) => PARTICLES[i]?.driftX ?? 6,
-              duration: 2.2,
-              stagger: 0.025,
+              duration: 4.2,
+              stagger: 0.035,
               ease: 'sine.out',
             },
             0.2,
           )
 
-        // Phase 2: "EXPECTATIONS." -> morphs to "LIMITATIONS." below BEYOND
+        // Phase 2 (0:19.8 -> 0:21.2): EXPECTATIONS. -> snaps to LIMITATIONS. on the vocal swell
         tl.to(
           expectationsChars,
           {
             opacity: 1,
             filter: 'blur(0px)',
             y: 0,
-            duration: 0.42,
-            stagger: 0.024,
+            duration: 0.5,
+            stagger: 0.025,
             ease: 'power2.out',
           },
-          0.8,
+          1.0,
         )
           .to(
             '.loader-eyebrow-line',
             {
               scaleX: 1,
-              duration: 0.65,
+              duration: 0.8,
               ease: 'power2.out',
             },
-            0.8,
+            1.0,
           )
           .to(
             expectationsChars,
             {
               opacity: 0,
-              filter: 'blur(10px)',
-              y: -4,
+              filter: 'blur(12px)',
+              y: -14,
+              scale: 0.9,
               duration: 0.34,
-              stagger: 0.016,
-              ease: 'power2.in',
+              stagger: 0.015,
+              ease: 'power3.in',
             },
-            1.7,
+            2.1,
           )
           .to(
             limitationsChars,
@@ -200,41 +210,64 @@ function PageLoader({ onRevealStart, onComplete }) {
               opacity: 1,
               filter: 'blur(0px)',
               y: 0,
+              scale: 1,
               duration: 0.42,
-              stagger: 0.024,
+              stagger: { each: 0.02, from: 'center' },
+              ease: 'back.out(1.4)',
+            },
+            2.38,
+          )
+          .to(
+            limitationsChars,
+            {
+              color: '#f2f2f2',
+              duration: 0.55,
+              stagger: { each: 0.015, from: 'center' },
               ease: 'power2.out',
             },
-            1.88,
+            2.75,
+          )
+          .fromTo(
+            '.loader-eyebrow-line',
+            { scaleX: 1 },
+            {
+              scaleX: 1.18,
+              duration: 0.28,
+              yoyo: true,
+              repeat: 1,
+              ease: 'power2.inOut',
+            },
+            2.38,
           )
           .to(
             '.loader-beyond-shine',
             {
               opacity: 1,
-              duration: 0.35,
+              duration: 0.4,
               ease: 'power1.out',
             },
-            0.85,
+            1.2,
           )
           .to(
             '.loader-beyond-shine',
             {
               backgroundPosition: '-40% 0%',
-              duration: 2.25,
+              duration: 3.4,
               ease: 'sine.inOut',
             },
-            0.85,
+            1.2,
           )
           .to(
             '.loader-beyond-shine',
             {
               opacity: 0,
-              duration: 0.35,
+              duration: 0.4,
               ease: 'power1.in',
             },
-            2.8,
+            4.4,
           )
 
-        // Phase 3: Sync hero reveal to the 0:24.0 beat drop (3.2s after 0:20.8 start)
+        // Phase 3 (0:24.0): Exact beat drop -> blur/fade out to reveal Hero
         tl.call(
           () => {
             if (!skipped) {
@@ -243,7 +276,7 @@ function PageLoader({ onRevealStart, onComplete }) {
             }
           },
           null,
-          3.15,
+          5.2,
         )
           .to(
             '.loader-final-stage',
@@ -254,7 +287,7 @@ function PageLoader({ onRevealStart, onComplete }) {
               duration: 0.65,
               ease: 'power2.inOut',
             },
-            3.15,
+            5.2,
           )
           .to(
             root,
@@ -263,7 +296,7 @@ function PageLoader({ onRevealStart, onComplete }) {
               duration: 0.6,
               ease: 'power2.inOut',
             },
-            3.35,
+            5.38,
           )
       })
 
