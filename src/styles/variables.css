@@ -23,6 +23,7 @@
 
   /* Font Families */
   --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-extended: 'Syncopate', 'Inter', sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-script: 'La Belle Aurore', cursive;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

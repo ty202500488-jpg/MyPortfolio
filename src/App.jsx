@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { ScrollTrigger } from './animations/gsapConfig.js'
 import PageLoader from './components/Loader/PageLoader.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Navigation from './components/Navigation/Navigation.jsx'
+import SiteSoundToggle from './components/common/SiteSoundToggle.jsx'
 import About from './sections/About/About.jsx'
 import Contact from './sections/Contact/Contact.jsx'
 import Home from './sections/Home/Home.jsx'
@@ -38,6 +40,8 @@ function App() {
         />
       </main>
       <Footer onOpenContact={() => setIsMessageOpen(true)} />
+      <SiteSoundToggle visible={heroReady} />
+      <SpeedInsights />
     </div>
   )
 }

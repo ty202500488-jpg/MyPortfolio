@@ -1,15 +1,69 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap, useGSAP } from '../../animations/gsapConfig.js'
-import { personalInfo } from '../../data/personalInfo.js'
+import {
+  getSiteMusicMuted,
+  jumpToBeatDrop,
+  markLoaderComplete,
+  startSiteMusic,
+  subscribeSiteMusic,
+  toggleSiteMusicMute,
+} from '../../audio/siteMusic.js'
 
-const LOADER_WORDS = ['Design', 'Create', 'Inspire']
+const PARTICLES = [
+  { id: 1, x: 8, y: 18, size: 2, delay: 0.1, driftY: -22, driftX: 8 },
+  { id: 2, x: 14, y: 74, size: 2.5, delay: 0.4, driftY: -28, driftX: -6 },
+  { id: 3, x: 21, y: 38, size: 1.5, delay: 0.2, driftY: -18, driftX: 5 },
+  { id: 4, x: 27, y: 82, size: 2, delay: 0.7, driftY: -25, driftX: -9 },
+  { id: 5, x: 33, y: 22, size: 3, delay: 0.3, driftY: -30, driftX: 7 },
+  { id: 6, x: 39, y: 66, size: 1.5, delay: 0.8, driftY: -20, driftX: -4 },
+  { id: 7, x: 45, y: 15, size: 2, delay: 0.5, driftY: -24, driftX: 6 },
+  { id: 8, x: 52, y: 79, size: 2.5, delay: 0.15, driftY: -26, driftX: -8 },
+  { id: 9, x: 58, y: 28, size: 1.5, delay: 0.6, driftY: -19, driftX: 9 },
+  { id: 10, x: 64, y: 71, size: 2, delay: 0.35, driftY: -29, driftX: -5 },
+  { id: 11, x: 71, y: 19, size: 2.5, delay: 0.25, driftY: -22, driftX: 7 },
+  { id: 12, x: 77, y: 63, size: 1.5, delay: 0.75, driftY: -24, driftX: -7 },
+  { id: 13, x: 83, y: 34, size: 3, delay: 0.45, driftY: -32, driftX: 6 },
+  { id: 14, x: 89, y: 78, size: 2, delay: 0.2, driftY: -21, driftX: -6 },
+  { id: 15, x: 93, y: 24, size: 1.5, delay: 0.65, driftY: -27, driftX: 4 },
+  { id: 16, x: 18, y: 55, size: 2, delay: 0.55, driftY: -23, driftX: 8 },
+  { id: 17, x: 48, y: 88, size: 2, delay: 0.3, driftY: -26, driftX: -5 },
+  { id: 18, x: 68, y: 45, size: 1.5, delay: 0.85, driftY: -18, driftX: 6 },
+  { id: 19, x: 86, y: 52, size: 2.5, delay: 0.1, driftY: -28, driftX: -8 },
+  { id: 20, x: 11, y: 41, size: 1.5, delay: 0.5, driftY: -20, driftX: 5 },
+]
+
+function renderChars(text, className) {
+  return text.split('').map((char, index) => (
+    <span
+      key={`${className}-${index}`}
+      className={className}
+      aria-hidden="true"
+    >
+      {char === ' ' ? '\u00A0' : char}
+    </span>
+  ))
+}
 
 function PageLoader({ onRevealStart, onComplete }) {
   const loaderRef = useRef(null)
-  const barRef = useRef(null)
-  const countRef = useRef(null)
   const skipBtnRef = useRef(null)
   const [done, setDone] = useState(false)
+  const [isMuted, setIsMuted] = useState(() => getSiteMusicMuted())
+
+  useEffect(() => {
+    const unsubscribe = subscribeSiteMusic(setIsMuted)
+    const prefersReducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    if (!prefersReducedMotion) {
+      startSiteMusic()
+    }
+    return unsubscribe
+  }, [])
+
+  const handleToggleMute = () => {
+    toggleSiteMusicMute()
+  }
 
   useGSAP(
     (_context, contextSafe) => {
@@ -24,13 +78,36 @@ function PageLoader({ onRevealStart, onComplete }) {
       })
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const counter = { value: 0 }
-        const words = gsap.utils.toArray('.loader-word', loaderRef.current)
+        const root = loaderRef.current
+        const beyondChars = gsap.utils.toArray('.loader-beyond-char', root)
+        const expectationsChars = gsap.utils.toArray(
+          '.loader-expectations-char',
+          root,
+        )
+        const limitationsChars = gsap.utils.toArray(
+          '.loader-limitations-char',
+          root,
+        )
+        const particles = gsap.utils.toArray('.loader-particle', root)
 
-        gsap.set(words, { opacity: 0, y: 8 })
-        if (words[0]) {
-          gsap.set(words[0], { opacity: 1, y: 0 })
-        }
+        gsap.set(beyondChars, {
+          opacity: 0,
+          filter: 'blur(16px)',
+          scale: 0.94,
+          y: 8,
+        })
+        gsap.set([...expectationsChars, ...limitationsChars], {
+          opacity: 0,
+          filter: 'blur(10px)',
+          y: 5,
+        })
+        gsap.set('.loader-eyebrow-line', { scaleX: 0 })
+        gsap.set('.loader-ambient-glow', { opacity: 0, scale: 0.85 })
+        gsap.set('.loader-beyond-shine', {
+          opacity: 0,
+          backgroundPosition: '140% 0%',
+        })
+        gsap.set(particles, { opacity: 0 })
 
         tl = gsap.timeline({
           onComplete: () => {
@@ -39,80 +116,154 @@ function PageLoader({ onRevealStart, onComplete }) {
           },
         })
 
-        tl.from(['.loader-top', '.loader-bottom'], {
+        // Subtle top controls entrance
+        tl.from(['.loader-sound-btn', '.loader-skip-btn'], {
           opacity: 0,
-          duration: 0.45,
+          duration: 0.35,
           ease: 'power2.out',
         })
+
+        // Phase 1: Ambient crimson glow, particles, and left-to-right blur-to-sharp BEYOND reveal
+        tl.to(
+          '.loader-ambient-glow',
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 1.0,
+            ease: 'power2.out',
+          },
+          0.1,
+        )
           .to(
-            counter,
+            beyondChars,
             {
-              value: 100,
-              duration: 2.35,
-              ease: 'power1.inOut',
-              onUpdate: () => {
-                if (countRef.current) {
-                  countRef.current.textContent = String(
-                    Math.floor(counter.value),
-                  ).padStart(3, '0')
-                }
-              },
+              opacity: 1,
+              filter: 'blur(0px)',
+              scale: 1,
+              y: 0,
+              duration: 0.72,
+              stagger: 0.065,
+              ease: 'power3.out',
             },
-            0.1,
+            0.15,
           )
           .to(
-            barRef.current,
+            particles,
+            {
+              opacity: (i) => (i % 3 === 0 ? 0.75 : 0.45),
+              y: (i) => PARTICLES[i]?.driftY ?? -22,
+              x: (i) => PARTICLES[i]?.driftX ?? 6,
+              duration: 2.2,
+              stagger: 0.025,
+              ease: 'sine.out',
+            },
+            0.2,
+          )
+
+        // Phase 2: "EXPECTATIONS." -> morphs to "LIMITATIONS." below BEYOND
+        tl.to(
+          expectationsChars,
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            y: 0,
+            duration: 0.42,
+            stagger: 0.024,
+            ease: 'power2.out',
+          },
+          0.8,
+        )
+          .to(
+            '.loader-eyebrow-line',
             {
               scaleX: 1,
-              duration: 2.35,
-              ease: 'power1.inOut',
+              duration: 0.65,
+              ease: 'power2.out',
             },
-            0.1,
+            0.8,
           )
-
-        // Cycle center words: Design -> Create -> Inspire
-        if (words[0] && words[1] && words[2]) {
-          tl.to(
-            words[0],
-            { opacity: 0, y: -6, duration: 0.3, ease: 'power2.in' },
-            1.15,
-          )
-            .to(
-              words[1],
-              { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' },
-              1.4,
-            )
-            .to(
-              words[1],
-              { opacity: 0, y: -6, duration: 0.28, ease: 'power2.in' },
-              1.9,
-            )
-            .to(
-              words[2],
-              { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' },
-              2.12,
-            )
-            .to(
-              words[2],
-              { opacity: 0, y: -6, duration: 0.28, ease: 'power2.in' },
-              2.52,
-            )
-        }
-
-        // Fade out entire preloader overlay to reveal hero underneath
-        tl.call(() => {
-          if (!skipped) {
-            onRevealStart?.()
-          }
-        }, null, 2.7)
           .to(
-            loaderRef.current,
+            expectationsChars,
             {
+              opacity: 0,
+              filter: 'blur(10px)',
+              y: -4,
+              duration: 0.34,
+              stagger: 0.016,
+              ease: 'power2.in',
+            },
+            1.7,
+          )
+          .to(
+            limitationsChars,
+            {
+              opacity: 1,
+              filter: 'blur(0px)',
+              y: 0,
+              duration: 0.42,
+              stagger: 0.024,
+              ease: 'power2.out',
+            },
+            1.88,
+          )
+          .to(
+            '.loader-beyond-shine',
+            {
+              opacity: 1,
+              duration: 0.35,
+              ease: 'power1.out',
+            },
+            0.85,
+          )
+          .to(
+            '.loader-beyond-shine',
+            {
+              backgroundPosition: '-40% 0%',
+              duration: 2.25,
+              ease: 'sine.inOut',
+            },
+            0.85,
+          )
+          .to(
+            '.loader-beyond-shine',
+            {
+              opacity: 0,
+              duration: 0.35,
+              ease: 'power1.in',
+            },
+            2.8,
+          )
+
+        // Phase 3: Sync hero reveal to the 0:24.0 beat drop (3.2s after 0:20.8 start)
+        tl.call(
+          () => {
+            if (!skipped) {
+              markLoaderComplete()
+              onRevealStart?.()
+            }
+          },
+          null,
+          3.15,
+        )
+          .to(
+            '.loader-final-stage',
+            {
+              scale: 1.04,
+              filter: 'blur(12px)',
               opacity: 0,
               duration: 0.65,
               ease: 'power2.inOut',
             },
-            2.72,
+            3.15,
+          )
+          .to(
+            root,
+            {
+              opacity: 0,
+              duration: 0.6,
+              ease: 'power2.inOut',
+            },
+            3.35,
           )
       })
 
@@ -121,6 +272,7 @@ function PageLoader({ onRevealStart, onComplete }) {
         if (skipped) return
         skipped = true
         tl?.kill()
+        jumpToBeatDrop()
         onRevealStart?.()
         gsap.to(loaderRef.current, {
           opacity: 0,
@@ -153,11 +305,38 @@ function PageLoader({ onRevealStart, onComplete }) {
       aria-live="polite"
       aria-label="Loading portfolio"
     >
+      <div className="loader-ambient-glow" aria-hidden="true" />
+
+      <div className="loader-particles" aria-hidden="true">
+        {PARTICLES.map((p) => (
+          <span
+            key={p.id}
+            className="loader-particle"
+            style={{
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+            }}
+          />
+        ))}
+      </div>
+
       <div className="loader-top">
-        <div className="loader-meta">
-          <span className="loader-meta-label">PORTFOLIO</span>
-          <span className="loader-meta-name">{personalInfo.fullName}</span>
-        </div>
+        <button
+          type="button"
+          className={`loader-sound-btn ${isMuted ? 'is-muted' : ''}`}
+          onClick={handleToggleMute}
+          aria-pressed={isMuted}
+          aria-label={isMuted ? 'Unmute loading music' : 'Mute loading music'}
+        >
+          <span className="loader-sound-bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          {isMuted ? 'MUTED' : 'SOUND'}
+        </button>
 
         <button
           ref={skipBtnRef}
@@ -169,26 +348,31 @@ function PageLoader({ onRevealStart, onComplete }) {
         </button>
       </div>
 
-      <div className="loader-center" aria-hidden="true">
-        {LOADER_WORDS.map((word) => (
-          <span key={word} className="loader-word">
-            {word}
-          </span>
-        ))}
-      </div>
+      <div className="loader-stage" aria-hidden="true">
+        <div className="loader-final-stage">
+          <div className="loader-final-lockup">
+            <span className="loader-beyond-display">
+              {renderChars('BEYOND', 'loader-beyond-char')}
+            </span>
+            <span className="loader-beyond-shine" aria-hidden="true">
+              BEYOND
+            </span>
+          </div>
 
-      <div className="loader-bottom">
-        <div className="loader-bottom-row">
-          <span className="loader-status-text">
-            LOADING INTERACTIVE EXPERIENCE
-          </span>
-          <span ref={countRef} className="loader-count">
-            000
-          </span>
-        </div>
-
-        <div className="loader-track">
-          <div ref={barRef} className="loader-bar" />
+          <div className="loader-eyebrow">
+            <span className="loader-eyebrow-line loader-eyebrow-line--left" />
+            <p className="loader-eyebrow-text">
+              <span className="loader-eyebrow-swap">
+                <span className="loader-eyebrow-layer">
+                  {renderChars('EXPECTATIONS.', 'loader-expectations-char')}
+                </span>
+                <span className="loader-eyebrow-layer">
+                  {renderChars('LIMITATIONS.', 'loader-limitations-char')}
+                </span>
+              </span>
+            </p>
+            <span className="loader-eyebrow-line loader-eyebrow-line--right" />
+          </div>
         </div>
       </div>
     </div>
