@@ -1,11 +1,17 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap, useGSAP } from '../../animations/gsapConfig.js'
 import aboutPortrait from '../../assets/images/about-portrait.jpg'
+import aboutPortraitLight from '../../assets/images/about-portrait-light.png'
 import { education } from '../../data/education.js'
 import { personalInfo } from '../../data/personalInfo.js'
 
-function About() {
+function About({ theme = 'dark' }) {
   const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const img = new Image()
+    img.src = aboutPortraitLight
+  }, [])
   const { personalIntroduction } = personalInfo.about
   const {
     email,
@@ -224,7 +230,7 @@ function About() {
       <div className="about-editorial-card">
         <div className="about-visual-col">
           <img
-            src={aboutPortrait}
+            src={theme === 'light' ? aboutPortraitLight : aboutPortrait}
             alt="Zaki Peñaredondo portrait"
             className="about-portrait"
           />

@@ -348,6 +348,15 @@ function Footer({ onOpenContact }) {
         </button>
       </div>
 
+      <div className="footer-tagline" aria-hidden="true">
+        <span className="footer-tagline-line footer-tagline-line--left" />
+        <p className="footer-tagline-text">
+          <span className="footer-tagline-accent">Beyond</span> expectations.{' '}
+          <span className="footer-tagline-accent">Beyond</span> limitations.
+        </p>
+        <span className="footer-tagline-line footer-tagline-line--right" />
+      </div>
+
       <div className="footer-wordmark" aria-hidden="true">
         BEYOND
       </div>

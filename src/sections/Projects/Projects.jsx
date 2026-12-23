@@ -30,19 +30,30 @@ function Projects() {
             '<0.12',
           )
 
-        gsap.from('.project-card', {
-          y: 36,
-          scale: 0.98,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.14,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.projects-grid',
-            start: 'top 84%',
-            once: true,
+        gsap.fromTo(
+          '.project-card',
+          {
+            y: 16,
+            scale: 0.985,
+            opacity: 0,
+            transition: 'none',
           },
-        })
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: 'power2.out',
+            overwrite: true,
+            clearProps: 'transform,opacity,transition',
+            scrollTrigger: {
+              trigger: '.projects-grid',
+              start: 'top 92%',
+              once: true,
+            },
+          },
+        )
       })
     },
     { scope: sectionRef },

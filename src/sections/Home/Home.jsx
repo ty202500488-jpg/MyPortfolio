@@ -1,12 +1,18 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap, useGSAP } from '../../animations/gsapConfig.js'
 import heroPortrait from '../../assets/images/hero-portrait.png'
+import heroPortraitLight from '../../assets/images/hero-portrait-light.png'
 import { personalInfo } from '../../data/personalInfo.js'
 import { projects } from '../../data/projects.js'
 import { skills } from '../../data/skills.js'
 
-function Home({ ready = true }) {
+function Home({ ready = true, theme = 'dark' }) {
   const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const img = new Image()
+    img.src = heroPortraitLight
+  }, [])
   const { fullName, professionalTitle, shortIntroduction, contact } =
     personalInfo
 
@@ -226,7 +232,7 @@ function Home({ ready = true }) {
 
         <div className="hero-portrait-wrap">
           <img
-            src={heroPortrait}
+            src={theme === 'light' ? heroPortraitLight : heroPortrait}
             alt={fullName ? `${fullName} portrait` : 'Developer studio portrait'}
             className="hero-portrait"
           />

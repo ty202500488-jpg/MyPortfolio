@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, useGSAP } from '../../animations/gsapConfig.js'
 import {
+  getLoaderAudioTime,
   getSiteMusicMuted,
   jumpToBeatDrop,
   markLoaderComplete,
@@ -72,6 +73,8 @@ function PageLoader({ onRevealStart, onComplete }) {
       const mm = gsap.matchMedia()
       let skipped = false
       let tl = null
+      let syncTicker = null
+      let revealTriggered = false
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
         onRevealStart?.()
@@ -80,6 +83,7 @@ function PageLoader({ onRevealStart, onComplete }) {
       })
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        markLoaderStart()
         const root = loaderRef.current
         const beyondChars = gsap.utils.toArray('.loader-beyond-char', root)
         const expectationsChars = gsap.utils.toArray(
@@ -94,9 +98,9 @@ function PageLoader({ onRevealStart, onComplete }) {
 
         gsap.set(beyondChars, {
           opacity: 0,
-          filter: 'blur(16px)',
+          filter: 'blur(10px)',
           scale: 0.94,
-          y: 8,
+          y: 10,
         })
         gsap.set(expectationsChars, {
           opacity: 0,
@@ -110,7 +114,6 @@ function PageLoader({ onRevealStart, onComplete }) {
           scale: 1.1,
           color: '#ff2e38',
         })
-        gsap.set('.loader-eyebrow-line', { scaleX: 0 })
         gsap.set('.loader-ambient-glow', { opacity: 0, scale: 0.85 })
         gsap.set('.loader-beyond-shine', {
           opacity: 0,
@@ -150,11 +153,11 @@ function PageLoader({ onRevealStart, onComplete }) {
               filter: 'blur(0px)',
               scale: 1,
               y: 0,
-              duration: 0.85,
-              stagger: 0.075,
+              duration: 0.72,
+              stagger: 0.055,
               ease: 'power3.out',
             },
-            0.15,
+            0.05,
           )
           .to(
             particles,
@@ -182,15 +185,6 @@ function PageLoader({ onRevealStart, onComplete }) {
           },
           1.0,
         )
-          .to(
-            '.loader-eyebrow-line',
-            {
-              scaleX: 1,
-              duration: 0.8,
-              ease: 'power2.out',
-            },
-            1.0,
-          )
           .to(
             expectationsChars,
             {
@@ -227,26 +221,14 @@ function PageLoader({ onRevealStart, onComplete }) {
             },
             2.75,
           )
-          .fromTo(
-            '.loader-eyebrow-line',
-            { scaleX: 1 },
-            {
-              scaleX: 1.18,
-              duration: 0.28,
-              yoyo: true,
-              repeat: 1,
-              ease: 'power2.inOut',
-            },
-            2.38,
-          )
           .to(
             '.loader-beyond-shine',
             {
-              opacity: 1,
-              duration: 0.4,
+              opacity: 0.75,
+              duration: 0.45,
               ease: 'power1.out',
             },
-            1.2,
+            0.95,
           )
           .to(
             '.loader-beyond-shine',
@@ -255,7 +237,7 @@ function PageLoader({ onRevealStart, onComplete }) {
               duration: 3.4,
               ease: 'sine.inOut',
             },
-            1.2,
+            0.95,
           )
           .to(
             '.loader-beyond-shine',
@@ -271,6 +253,7 @@ function PageLoader({ onRevealStart, onComplete }) {
         tl.call(
           () => {
             if (!skipped) {
+              revealTriggered = true
               markLoaderComplete()
               onRevealStart?.()
             }
@@ -298,6 +281,23 @@ function PageLoader({ onRevealStart, onComplete }) {
             },
             5.38,
           )
+
+        syncTicker = () => {
+          if (skipped || revealTriggered || !tl) return
+          const audioTime = getLoaderAudioTime()
+          if (audioTime == null) {
+            if (tl.paused()) tl.play()
+            return
+          }
+          if (audioTime >= 5.2) {
+            revealTriggered = true
+            tl.play(5.2)
+            return
+          }
+          if (!tl.paused()) tl.pause()
+          tl.time(audioTime, false)
+        }
+        gsap.ticker.add(syncTicker)
       })
 
       const skipBtn = skipBtnRef.current
@@ -320,6 +320,9 @@ function PageLoader({ onRevealStart, onComplete }) {
 
       skipBtn?.addEventListener('click', onSkip)
       return () => {
+        if (syncTicker) {
+          gsap.ticker.remove(syncTicker)
+        }
         skipBtn?.removeEventListener('click', onSkip)
       }
     },
@@ -393,7 +396,6 @@ function PageLoader({ onRevealStart, onComplete }) {
           </div>
 
           <div className="loader-eyebrow">
-            <span className="loader-eyebrow-line loader-eyebrow-line--left" />
             <p className="loader-eyebrow-text">
               <span className="loader-eyebrow-swap">
                 <span className="loader-eyebrow-layer">
@@ -404,7 +406,6 @@ function PageLoader({ onRevealStart, onComplete }) {
                 </span>
               </span>
             </p>
-            <span className="loader-eyebrow-line loader-eyebrow-line--right" />
           </div>
         </div>
       </div>

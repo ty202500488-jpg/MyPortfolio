@@ -81,7 +81,6 @@ export const skills = [
   { id: 'vscode', name: 'Visual Studio Code', category: 'Development Tools' },
   { id: 'git', name: 'Git', category: 'Development Tools' },
   { id: 'github', name: 'GitHub', category: 'Development Tools' },
-  { id: 'vite', name: 'Vite', category: 'Development Tools' },
   {
     id: 'firebase-console',
     name: 'Firebase Console',

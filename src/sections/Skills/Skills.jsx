@@ -59,10 +59,6 @@ const TECH_LOGOS = {
     src: `${DEVICON_BASE}/github/github-original.svg`,
     invert: true,
   },
-  vite: {
-    src: `${DEVICON_BASE}/vitejs/vitejs-original.svg`,
-    invert: false,
-  },
 }
 
 const SKILL_DETAILS = {
@@ -176,11 +172,6 @@ const SKILL_DETAILS = {
       'Remote repository hosting, project documentation, and portfolio source management.',
     projects: ['wmsu-campus-events', 'workout-builder', 'pharmacy-inventory'],
   },
-  vite: {
-    summary:
-      'Fast local development server and optimized production bundling for React applications.',
-    projects: [],
-  },
   'firebase-console': {
     summary:
       'Managing Firestore collections, authentication users, and mobile project configuration.',
@@ -197,10 +188,8 @@ const CORE_STACK_IDS = new Set([
   'expressjs',
   'postgresql',
   'firebase',
-  'flutterflow',
   'git',
   'github',
-  'vite',
 ])
 
 const SHORT_PROJECT_NAMES = {

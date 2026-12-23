@@ -57,6 +57,8 @@ function InteractiveMatrixBg({ containerRef }) {
 
       frameCount += 1
 
+      const isLight = document.documentElement.dataset.theme === 'light'
+
       for (let r = 0; r < rows; r += 1) {
         const y = r * CELL_SIZE + CELL_SIZE / 2
         const edgeY = Math.min(y / 90, (height - y) / 90, 1)
@@ -96,13 +98,19 @@ function InteractiveMatrixBg({ containerRef }) {
           if (proximity > 0.04) {
             const alpha = Math.min(0.9, (0.12 + proximity * 0.72) * edgeFade)
             if (proximity > 0.55) {
-              ctx.fillStyle = `rgba(242, 242, 242, ${alpha})`
+              ctx.fillStyle = isLight
+                ? `rgba(18, 18, 18, ${alpha})`
+                : `rgba(242, 242, 242, ${alpha})`
             } else {
-              ctx.fillStyle = `rgba(214, 31, 38, ${alpha})`
+              ctx.fillStyle = isLight
+                ? `rgba(122, 14, 22, ${alpha})`
+                : `rgba(214, 31, 38, ${alpha})`
             }
           } else {
             const baseAlpha = Math.max(0.015, (0.048 + twinkle) * edgeFade)
-            ctx.fillStyle = `rgba(255, 255, 255, ${baseAlpha})`
+            ctx.fillStyle = isLight
+              ? `rgba(18, 18, 18, ${baseAlpha})`
+              : `rgba(255, 255, 255, ${baseAlpha})`
           }
 
           ctx.fillText(cell.char, x, y)

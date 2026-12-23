@@ -4,7 +4,6 @@ import { ScrollTrigger } from './animations/gsapConfig.js'
 import PageLoader from './components/Loader/PageLoader.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Navigation from './components/Navigation/Navigation.jsx'
-import SiteSoundToggle from './components/common/SiteSoundToggle.jsx'
 import About from './sections/About/About.jsx'
 import Contact from './sections/Contact/Contact.jsx'
 import Home from './sections/Home/Home.jsx'
@@ -14,6 +13,15 @@ import Skills from './sections/Skills/Skills.jsx'
 function App() {
   const [heroReady, setHeroReady] = useState(false)
   const [isMessageOpen, setIsMessageOpen] = useState(false)
+  const [theme, setTheme] = useState('dark')
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#f5f4ef' : '#060606')
+    }
+  }, [theme])
 
   useEffect(() => {
     if (document.fonts?.ready) {
@@ -27,10 +35,14 @@ function App() {
         onRevealStart={() => setHeroReady(true)}
         onComplete={() => ScrollTrigger.refresh()}
       />
-      <Navigation onOpenContact={() => setIsMessageOpen(true)} />
+      <Navigation
+        theme={theme}
+        onThemeChange={setTheme}
+        onOpenContact={() => setIsMessageOpen(true)}
+      />
       <main>
-        <Home ready={heroReady} />
-        <About />
+        <Home ready={heroReady} theme={theme} />
+        <About theme={theme} />
         <Skills />
         <Projects />
         <Contact
@@ -40,7 +52,6 @@ function App() {
         />
       </main>
       <Footer onOpenContact={() => setIsMessageOpen(true)} />
-      <SiteSoundToggle visible={heroReady} />
       <SpeedInsights />
     </div>
   )

@@ -31,3 +31,42 @@
   /* Full-Screen Layout Padding */
   --page-gutter: clamp(1.5rem, 3.5vw, 4rem);
 }
+
+:root[data-theme='light'] {
+  /* Solar Ivory Light Palette */
+  --bg-primary: #f5f4ef;
+  --bg-elevated: #eceae3;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #e4e1d8;
+
+  /* Hairlines & Borders */
+  --border-hairline: #dfddd4;
+  --border-subtle: #c8c5ba;
+  --border-red-subtle: rgba(122, 14, 22, 0.36);
+
+  /* Typography Colors */
+  --text-primary: #121212;
+  --text-secondary: #4a4a48;
+  --text-muted: #73716c;
+
+  /* Heavy Red Maroon Accent System (tuned for light background contrast) */
+  --accent-red: #7a0e16;
+  --accent-red-bright: #96141e;
+  --accent-red-deep: #4d060b;
+  --accent-red-dark: #2c0306;
+}
+
+/* View Transitions circular theme ripple */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9998;
+}

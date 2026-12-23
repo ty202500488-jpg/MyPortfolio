@@ -5,14 +5,10 @@ import {
   toggleSiteMusicMute,
 } from '../../audio/siteMusic.js'
 
-function SiteSoundToggle({ visible = true }) {
+function SiteSoundToggle() {
   const [isMuted, setIsMuted] = useState(() => getSiteMusicMuted())
 
   useEffect(() => subscribeSiteMusic(setIsMuted), [])
-
-  if (!visible) {
-    return null
-  }
 
   return (
     <button

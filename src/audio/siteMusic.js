@@ -6,6 +6,7 @@
 const CUSTOM_TRACK_URL = '/audio/timeless.mp3'
 const LOADER_START_SEC = 18.8
 const BEAT_DROP_SEC = 24.0
+const REVEAL_LEAD_SEC = 0.35
 const TARGET_VOLUME = 0.6
 const POST_INTRO_RATE = 0.92
 
@@ -46,10 +47,11 @@ function getSyncedTargetSec() {
   return Math.min(BEAT_DROP_SEC, LOADER_START_SEC + elapsedSec)
 }
 
-function seekElement(el, targetSec) {
+function seekElement(el, targetOrFn) {
   const applySeek = () => {
     try {
-      if (Math.abs(el.currentTime - targetSec) > 0.25) {
+      const targetSec = typeof targetOrFn === 'function' ? targetOrFn() : targetOrFn
+      if (Math.abs(el.currentTime - targetSec) > 0.12) {
         el.currentTime = targetSec
       }
     } catch {
@@ -62,23 +64,28 @@ function seekElement(el, targetSec) {
   } else {
     el.addEventListener('loadedmetadata', applySeek, { once: true })
   }
-  // Mobile Safari sometimes resets currentTime until canplay/playing fires
-  el.addEventListener('canplay', applySeek, { once: true })
 }
 
-function rampElementGain(target, durationMs = 1100) {
+function rampElementGain(target, durationMs = 180) {
   if (audioCtx && elGainNode) {
-    const now = audioCtx.currentTime
-    const safeTarget = muted ? 0.0001 : Math.max(0.0001, target)
-    elGainNode.gain.cancelScheduledValues(now)
-    elGainNode.gain.setValueAtTime(
-      Math.max(elGainNode.gain.value, 0.0001),
-      now,
-    )
-    elGainNode.gain.exponentialRampToValueAtTime(
-      safeTarget,
-      now + durationMs / 1000,
-    )
+    const applyRamp = () => {
+      if (!audioCtx || !elGainNode) return
+      const now = audioCtx.currentTime
+      elGainNode.gain.cancelScheduledValues(now)
+      if (muted || target <= 0) {
+        elGainNode.gain.setValueAtTime(Math.max(elGainNode.gain.value, 0.0001), now)
+        elGainNode.gain.linearRampToValueAtTime(0.0001, now + durationMs / 1000)
+      } else {
+        const startVal = Math.max(elGainNode.gain.value, 0.15)
+        elGainNode.gain.setValueAtTime(startVal, now)
+        elGainNode.gain.linearRampToValueAtTime(target, now + durationMs / 1000)
+      }
+    }
+    if (audioCtx.state === 'suspended' && !muted) {
+      audioCtx.resume().then(applyRamp).catch(() => {})
+    } else {
+      applyRamp()
+    }
     return
   }
 
@@ -431,6 +438,7 @@ function ensureAudioElement() {
 
   audioEl = el
   attachWarmIntroFilter(el)
+  seekElement(el, getSyncedTargetSec)
   bindVisibilityHandler()
   return el
 }
@@ -470,8 +478,7 @@ export function startSiteMusic() {
 
   if (muted) return Promise.resolve(false)
 
-  const targetSec = getSyncedTargetSec()
-  seekElement(el, targetSec)
+  seekElement(el, getSyncedTargetSec)
   el.playbackRate = loaderFinished ? POST_INTRO_RATE : 1.0
 
   const playPromise = el.play()
@@ -481,7 +488,7 @@ export function startSiteMusic() {
         started = true
         unbindAutoplayUnlock()
         scheduleWarmFilterSweep()
-        rampElementGain(TARGET_VOLUME, loaderFinished ? 650 : 1200)
+        rampElementGain(TARGET_VOLUME, loaderFinished ? 120 : 200)
         return true
       })
       .catch(() => {
@@ -493,26 +500,38 @@ export function startSiteMusic() {
   started = true
   unbindAutoplayUnlock()
   scheduleWarmFilterSweep()
-  rampElementGain(TARGET_VOLUME, loaderFinished ? 650 : 1200)
+  rampElementGain(TARGET_VOLUME, loaderFinished ? 120 : 200)
   return Promise.resolve(true)
 }
 
 export function markLoaderComplete() {
   loaderFinished = true
+  scheduleWarmFilterSweep()
   if (audioEl && started) {
     easePlaybackRate(POST_INTRO_RATE, 1400)
+    if (!muted) {
+      rampElementGain(TARGET_VOLUME, 220)
+    }
   }
 }
 
 export function jumpToBeatDrop() {
   loaderFinished = true
+  scheduleWarmFilterSweep()
   if (audioEl) {
-    if (audioEl.currentTime < BEAT_DROP_SEC) {
+    if (audioEl.currentTime < BEAT_DROP_SEC - 0.15) {
       seekElement(audioEl, BEAT_DROP_SEC)
     }
     if (started) {
       easePlaybackRate(POST_INTRO_RATE, 1200)
+      if (!muted) {
+        rampElementGain(TARGET_VOLUME, 220)
+      }
+    } else if (!muted) {
+      startSiteMusic()
     }
+  } else if (!muted && !started) {
+    startSiteMusic()
   }
 }
 
@@ -580,6 +599,23 @@ export function getSiteMusicMuted() {
   return muted
 }
 
+export function getLoaderAudioTime() {
+  if (
+    useSynthFallback ||
+    muted ||
+    !audioEl ||
+    !started ||
+    audioEl.paused ||
+    audioEl.readyState < 2
+  ) {
+    return null
+  }
+  const elapsed = Math.max(0, audioEl.currentTime - LOADER_START_SEC)
+  const loaderSpan = BEAT_DROP_SEC - LOADER_START_SEC
+  const targetSpan = Math.max(1, loaderSpan - REVEAL_LEAD_SEC)
+  return (elapsed / targetSpan) * loaderSpan
+}
+
 export function subscribeSiteMusic(listener) {
   listeners.add(listener)
   return () => {
@@ -618,4 +654,9 @@ export function stopSiteMusic() {
   elGainNode = null
   masterGain = null
   started = false
+}
+
+// Pre-warm audio element & metadata/seek on module load so playback starts without buffer delay
+if (typeof window !== 'undefined') {
+  ensureAudioElement()
 }
